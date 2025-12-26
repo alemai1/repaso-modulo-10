@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FICDE - Auxiliar de Enfermería Módulo 10</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --azul-oscuro: #1f2121;
+            --azul-marino: #134252;
+            --blanco: #ffffff;
+            --naranja: #e68161;
+            --naranja-oscuro: #a84d2f;
+            --gris-claro: #f5f5f5;
+            --gris-borde: #d1d5db;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--gris-claro);
+            color: var(--azul-oscuro);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--azul-marino) 0%, var(--azul-oscuro) 100%);
+            color: var(--blanco);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px 30px;
+            border-radius: 12px;
+        }
+
+        .logo-text {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--blanco);
+            letter-spacing: 2px;
+            margin: 0;
+        }
+
+        .header-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .nav-unidades {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-unidad {
+            padding: 12px 16px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+            text-align: left;
+        }
+
+        .btn-unidad:hover {
+            background: var(--gris-claro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(19,66,82,0.15);
+        }
+
+        .btn-unidad.activo {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            border-color: var(--azul-marino);
+        }
+
+        .contenido-unidad { display: none; }
+        .contenido-unidad.activo { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+        .ejercicio-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 14px;
+            background: var(--blanco);
+            border: 2px solid var(--gris-borde);
+            color: var(--azul-oscuro);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .tab-btn:hover { background: var(--gris-claro); }
+        .tab-btn.activo { background: var(--naranja); color: var(--blanco); border-color: var(--naranja); }
+
+        .ejercicio-container {
+            background: var(--blanco);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .ejercicio-titulo {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--azul-marino);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pregunta {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid var(--naranja);
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .pregunta-texto {
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .opciones {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .opcion, .verdadero-falso {
+            padding: 12px 15px;
+            border: 2px solid var(--gris-borde);
+            background: var(--blanco);
+            color: var(--azul-oscuro);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        .opcion:hover:not(:disabled), .verdadero-falso:hover:not(:disabled) {
+            background: var(--gris-claro);
+            transform: translateX(4px);
+        }
+
+        .opcion:disabled, .verdadero-falso:disabled { cursor: not-allowed; }
+
+        .opcion.seleccionada {
+            background: var(--naranja);
+            color: var(--blanco);
+            border-color: var(--naranja);
+        }
+
+        .opcion.correcta {
+            background: #10b981;
+            color: var(--blanco);
+            border-color: #10b981;
+        }
+
+        .opcion.incorrecta {
+            background: #ef4444;
+            color: var(--blanco);
+            border-color: #ef4444;
+        }
+
+        .verdadero-falso.correcta {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #10b981;
+        }
+
+        .verdadero-falso.incorrecta {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+        }
+
+        .respuesta-info {
+            background: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .respuesta-info.mostrar { display: block; }
+
+        .respuesta-info h4 {
+            color: #0284c7;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .respuesta-info p {
+            color: var(--azul-oscuro);
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .botones-ejercicio {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95em;
+        }
+
+        .btn-primario {
+            background: var(--naranja);
+            color: var(--blanco);
+        }
+
+        .btn-primario:hover:not(:disabled) {
+            background: var(--naranja-oscuro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(230,129,97,0.3);
+        }
+
+        .btn-primario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-secundario {
+            background: var(--gris-claro);
+            color: var(--azul-oscuro);
+            border: 2px solid var(--gris-borde);
+        }
+
+        .btn-secundario:hover { background: var(--blanco); }
+
+        .contador {
+            background: var(--azul-marino);
+            color: var(--blanco);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .puntuacion {
+            background: #10b981;
+            color: var(--blanco);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 10px; }
+            .logo-text { font-size: 1.8em; }
+            .header-title { font-size: 1em; }
+            .container { padding: 15px; margin: 15px auto; }
+            .nav-unidades { grid-template-columns: repeat(2,1fr); gap: 10px; }
+            .ejercicio-tabs { grid-template-columns: repeat(2,1fr); }
+            .ejercicio-container { padding: 15px; }
+            .btn-unidad, .tab-btn { font-size: 0.85em; padding: 10px 12px; }
+            .botones-ejercicio { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <div class="logo-text">FICDE</div>
+                <div class="header-title">
+                    Auxiliar de Enfermería - Módulo 10<br>
+                    Sistema nervioso, tegumentario y reproductor
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav-unidades">
+            <button class="btn-unidad activo" data-unidad="0">
+                🧬 Unidad 1: Introducción celular
+            </button>
+            <button class="btn-unidad" data-unidad="1">
+                🧠 Unidad 2: Sistema nervioso
+            </button>
+            <button class="btn-unidad" data-unidad="2">
+                🧩 Unidad 3: Enf. mentales y ACV
+            </button>
+            <button class="btn-unidad" data-unidad="3">
+                🩹 Unidad 4: Sistema tegumentario
+            </button>
+            <button class="btn-unidad" data-unidad="4">
+                ⚧ Unidad 5: Sistema reproductor
+            </button>
+        </div>
+
+        <div id="unidades-contenido"></div>
+    </div>
+
+    <script>
+        const unidadesData = [
+            {
+                nombre: "Unidad 1: Introducción celular",
+                icono: "🧬",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "Según el módulo, la homeostasis se define como:",
+                            opciones: [
+                                "La capacidad de la célula para dividirse",
+                                "El intento constante del cuerpo por mantener el equilibrio normal frente a los cambios internos y externos",
+                                "La capacidad del sistema nervioso para generar impulsos",
+                                "El equilibrio emocional de la persona"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La homeostasis es el intento constante del cuerpo por mantener el equilibrio normal frente a estímulos y agresiones del medio. [file:94]"
+                        },
+                        {
+                            pregunta: "El orden correcto de organización del cuerpo humano desde lo más simple a lo más complejo es:",
+                            opciones: [
+                                "Órgano → célula → tejido → sistema de órganos",
+                                "Sistema de órganos → órgano → tejido → célula",
+                                "Célula → tejido → órgano → sistema de órganos",
+                                "Tejido → sistema de órganos → órgano → célula"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Las células se agrupan en tejidos, los tejidos forman órganos y los órganos se integran en sistemas de órganos. [file:94]"
+                        },
+                        {
+                            pregunta: "La función de nutrición celular incluye, entre otros procesos:",
+                            opciones: [
+                                "Solo la respiración",
+                                "Digestión de nutrientes, circulación, respiración y excreción",
+                                "Solo la excreción de desechos",
+                                "Exclusivamente la reproducción celular"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La nutrición celular comprende digestión de nutrientes, circulación, respiración y excreción. [file:94]"
+                        },
+                        {
+                            pregunta: "La función de relación de la célula se basa en:",
+                            opciones: [
+                                "La división celular",
+                                "La sensibilidad para recibir estímulos y emitir respuestas",
+                                "La síntesis de hormonas sexuales",
+                                "La producción de anticuerpos"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La función de relación se basa en la capacidad de recibir estímulos del exterior y responder ante ellos. [file:94]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "La célula es la porción más pequeña de materia que puede tener existencia propia.",
+                            respuesta: true,
+                            explicacion: "Se define a la célula como la porción más pequeña de materia con existencia propia. [file:94]"
+                        },
+                        {
+                            pregunta: "Todas las células del cuerpo humano tienen la misma forma y tamaño.",
+                            respuesta: false,
+                            explicacion: "El texto aclara que las células poseen diferentes formas y tamaños según la función que cumplen. [file:94]"
+                        },
+                        {
+                            pregunta: "El cuerpo humano, igual que la célula, necesita satisfacer nutrición, relación y reproducción para mantenerse en equilibrio.",
+                            respuesta: true,
+                            explicacion: "Se indica que el cuerpo necesita las mismas funciones básicas que las células para conservar el equilibrio y el género humano. [file:94]"
+                        },
+                        {
+                            pregunta: "Los órganos son grupos de células similares que realizan una misma tarea específica.",
+                            respuesta: false,
+                            explicacion: "Esa es la definición de tejido; los órganos se forman por dos o más tejidos organizados en una función. [file:94]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Soy tan pequeña que no me ves, pero de mí estás hecho; si me organizo con mis hermanas, formo tejidos y órganos. ¿Quién soy?",
+                            opciones: ["Tejido", "Célula", "Órgano", "Sistema"],
+                            respuesta: 1,
+                            explicacion: "La célula es la unidad básica que, agrupada, forma tejidos y órganos. [file:94]"
+                        },
+                        {
+                            pregunta: "Cuando hace frío tirito, cuando hace calor sudo; todo eso para conservar siempre casi la misma temperatura. ¿Qué proceso soy?",
+                            opciones: ["Homeostasis", "Reproducción", "Metabolismo", "Fotosíntesis"],
+                            respuesta: 0,
+                            explicacion: "La homeostasis mantiene el equilibrio interno, incluida la temperatura corporal. [file:94]"
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 2: Sistema nervioso",
+                icono: "🧠",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "El sistema nervioso se caracteriza en el módulo como:",
+                            opciones: [
+                                "El sistema encargado solo de los movimientos voluntarios",
+                                "El sistema más complejo y sofisticado del cuerpo, rector de actividades conscientes e inconscientes",
+                                "Un conjunto de glándulas que producen hormonas",
+                                "Un sistema que solo interviene en la percepción del dolor"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se describe como el sistema más complejo, que junto al endocrino coordina todas las actividades del organismo. [file:94]"
+                        },
+                        {
+                            pregunta: "La neurona se caracteriza por:",
+                            opciones: [
+                                "Regenerarse fácilmente igual que otras células",
+                                "Ser la unidad funcional del sistema nervioso, especializada en transmitir impulsos nerviosos",
+                                "No tener cuerpo celular ni prolongaciones",
+                                "No establecer conexiones con otras neuronas"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Las neuronas son unidades estructurales del sistema nervioso, especializadas en la conducción de impulsos. [file:94]"
+                        },
+                        {
+                            pregunta: "El sistema nervioso central (SNC) está formado por:",
+                            opciones: [
+                                "Médula espinal y nervios craneales",
+                                "Encéfalo y médula espinal",
+                                "Encéfalo y nervios raquídeos",
+                                "Solo cerebro y cerebelo"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El SNC está integrado por encéfalo y médula espinal. [file:94]"
+                        },
+                        {
+                            pregunta: "El sistema nervioso autónomo (SNA) se caracteriza por:",
+                            opciones: [
+                                "Regular de forma voluntaria los movimientos musculares",
+                                "Controlar funciones automáticas como frecuencia cardíaca, presión arterial, digestión y respiración",
+                                "Solo controlar la contracción de los músculos esqueléticos",
+                                "Actuar únicamente cuando estamos dormidos"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El SNA regula funciones automáticas como latidos, presión, digestión, temperatura, etc. [file:94]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "La sinapsis es la comunicación entre neuronas que permite transmitir información.",
+                            respuesta: true,
+                            explicacion: "Se define como el proceso de transmisión de información entre neuronas y con el encéfalo. [file:94]"
+                        },
+                        {
+                            pregunta: "El cerebelo interviene principalmente en la coordinación de movimientos finos y el equilibrio.",
+                            respuesta: true,
+                            explicacion: "Se indica que controla movimientos finos, postura y procesa información del oído interno sobre el equilibrio. [file:94]"
+                        },
+                        {
+                            pregunta: "El sistema nervioso somático regula funciones autónomas como la presión arterial y la digestión.",
+                            respuesta: false,
+                            explicacion: "Esas funciones pertenecen al sistema nervioso autónomo; el somático controla movimientos voluntarios. [file:94]"
+                        },
+                        {
+                            pregunta: "El sistema simpático y el parasimpático suelen tener efectos opuestos sobre los mismos órganos.",
+                            respuesta: true,
+                            explicacion: "Se explica que generalmente tienen efectos opuestos, como aumentar o disminuir la presión arterial. [file:94]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Desde tu cráneo decido, pienso y siento; desde tu columna llevo y traigo mensajes al resto del cuerpo. ¿Qué parte del sistema nervioso soy?",
+                            opciones: ["Sistema nervioso periférico", "Sistema endocrino", "Sistema nervioso central", "Sistema inmunológico"],
+                            respuesta: 2,
+                            explicacion: "El sistema nervioso central integra encéfalo y médula, recibe y envía información al cuerpo. [file:94]"
+                        },
+                        {
+                            pregunta: "No decides moverme, pero yo acelero tu corazón cuando te asustas y dilato tus pupilas cuando estás en alerta. ¿Qué división soy?",
+                            opciones: ["Sistema nervioso somático", "Sistema simpático", "Sistema parasimpático", "Sistema límbico"],
+                            respuesta: 1,
+                            explicacion: "El sistema simpático prepara al organismo para la alerta aumentando frecuencia cardíaca y dilatando pupilas. [file:94]"
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 3: Enf. mentales y ACV",
+                icono: "🧩",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "Una enfermedad mental, según el módulo, es:",
+                            opciones: [
+                                "Un problema pasajero que nunca afecta la vida diaria",
+                                "Solo una tristeza leve sin impacto funcional",
+                                "Un trastorno que afecta estado de ánimo, pensamiento y comportamiento, interfiriendo con la vida cotidiana",
+                                "Una alteración exclusivamente hereditaria sin factores ambientales"
+                            ],
+                            respuesta: 2,
+                            explicacion: "Se define como trastorno que afecta ánimo, pensamiento y conducta, causando estrés y dificultades en la vida diaria. [file:94]"
+                        },
+                        {
+                            pregunta: "En la primera etapa (leve) del Alzheimer se observa principalmente:",
+                            opciones: [
+                                "Dependencia física total e incontinencia",
+                                "Pérdida progresiva de memoria reciente y desorientación en tiempo y espacio",
+                                "Alucinaciones graves desde el inicio",
+                                "Capacidad totalmente conservada para las actividades de la vida diaria"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La etapa leve se caracteriza por deterioro de memoria reciente y desorientación progresiva. [file:94]"
+                        },
+                        {
+                            pregunta: "Un accidente cerebrovascular (ACV) ocurre cuando:",
+                            opciones: [
+                                "Aumenta transitoriamente la presión sanguínea sin efectos",
+                                "Se detiene o reduce de forma importante el flujo sanguíneo al cerebro o se rompe un vaso cerebral",
+                                "Solo hay un dolor de cabeza leve",
+                                "Las neuronas se regeneran de forma exagerada"
+                            ],
+                            respuesta: 1,
+                            explicacion: "El ACV se produce por obstrucción arterial o rotura de un vaso que impide el aporte de oxígeno al cerebro. [file:94]"
+                        },
+                        {
+                            pregunta: "En la guía F.A.S.T. para detectar ACV, se evalúa principalmente:",
+                            opciones: [
+                                "Fiebre, apetito, sed y tos",
+                                "Cara, brazos, habla y tiempo",
+                                "Frecuencia respiratoria, abdomen, saturación y temperatura",
+                                "Solo presión arterial y pulso"
+                            ],
+                            respuesta: 1,
+                            explicacion: "F.A.S.T. corresponde a cara, brazos, habla y tiempo para actuar de inmediato. [file:94]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "El trastorno bipolar se caracteriza por alternancia entre episodios depresivos y maníacos.",
+                            respuesta: true,
+                            explicacion: "Se describen altibajos desde depresión hasta episodios maníacos. [file:94]"
+                        },
+                        {
+                            pregunta: "En la esquizofrenia solo se alteran las emociones, pero nunca el pensamiento ni la conducta.",
+                            respuesta: false,
+                            explicacion: "Se menciona afectación de pensamiento, emociones y comportamiento, con delirios y alucinaciones. [file:94]"
+                        },
+                        {
+                            pregunta: "La demencia no forma parte normal del envejecimiento.",
+                            respuesta: true,
+                            explicacion: "El módulo subraya que la demencia no es parte normal de la vejez, sino un trastorno serio. [file:94]"
+                        },
+                        {
+                            pregunta: "En un ACV isquémico se rompe un vaso sanguíneo cerebral produciendo sangrado.",
+                            respuesta: false,
+                            explicacion: "Eso corresponde al ACV hemorrágico; el isquémico se produce por obstrucción del flujo sanguíneo. [file:94]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Un día río sin parar, al otro no tengo fuerzas ni para levantarme; voy de la euforia al bajón profundo. ¿Qué trastorno anímico soy?",
+                            opciones: ["Depresión mayor", "Trastorno de ansiedad", "Trastorno bipolar", "Esquizofrenia"],
+                            respuesta: 2,
+                            explicacion: "El trastorno bipolar cursa con episodios maníacos y depresivos. [file:94]"
+                        },
+                        {
+                            pregunta: "Si al sonreír se te cae un lado de la cara, al levantar los brazos uno se cae y al hablar no se te entiende, el tiempo corre en mi contra. ¿Qué urgencia represento?",
+                            opciones: ["Infarto agudo de miocardio", "Accidente cerebrovascular", "Crisis asmática", "Cólico renal"],
+                            respuesta: 1,
+                            explicacion: "Estos signos corresponden a un ACV y se destaca la necesidad de actuar de inmediato. [file:94]"
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 4: Sistema tegumentario",
+                icono: "🩹",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "El sistema tegumentario está compuesto principalmente por:",
+                            opciones: [
+                                "Piel y faneras (pelo, uñas, glándulas sudoríparas y sebáceas)",
+                                "Huesos y articulaciones",
+                                "Músculos y tendones",
+                                "Solo la epidermis"
+                            ],
+                            respuesta: 0,
+                            explicacion: "Se define el sistema tegumentario como piel y faneras. [file:94]"
+                        },
+                        {
+                            pregunta: "Una de las funciones principales de la piel es:",
+                            opciones: [
+                                "Producir glóbulos rojos",
+                                "Ser la primera barrera de protección frente a agentes externos",
+                                "Dirigir los movimientos voluntarios",
+                                "Regular el ritmo cardíaco"
+                            ],
+                            respuesta: 1,
+                            explicacion: "La piel representa la primera barrera de protección frente a agentes externos. [file:94]"
+                        },
+                        {
+                            pregunta: "La epidermis se caracteriza por:",
+                            opciones: [
+                                "Ser muy vascularizada",
+                                "Contener folículos pilosos y glándulas sudoríparas",
+                                "Estar formada por epitelio escamoso queratinizado y carecer de vasos sanguíneos",
+                                "Ser exclusivamente tejido adiposo"
+                            ],
+                            respuesta: 2,
+                            explicacion: "La epidermis es epitelio queratinizado sin vasos, nutrido por difusión desde la dermis. [file:94]"
+                        },
+                        {
+                            pregunta: "La hipodermis o tejido subcutáneo cumple principalmente la función de:",
+                            opciones: [
+                                "Producir melanina",
+                                "Unir la piel a músculos y huesos, y actuar como reserva grasa e aislante térmico",
+                                "Producir sudor",
+                                "Almacenar calcio"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se describe como tejido conectivo laxo y graso que fija la piel y colabora en la regulación térmica. [file:94]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "La piel representa aproximadamente un 15% del peso corporal en el adulto.",
+                            respuesta: true,
+                            explicacion: "Se menciona que pesa alrededor del 15% del peso corporal. [file:94]"
+                        },
+                        {
+                            pregunta: "La dermis contiene vasos sanguíneos, terminaciones nerviosas, folículos pilosos y glándulas.",
+                            respuesta: true,
+                            explicacion: "El texto indica que la dermis alberga vasos, nervios, folículos, músculos lisos y glándulas. [file:94]"
+                        },
+                        {
+                            pregunta: "La función de percepción sensorial de la piel se debe a la ausencia de receptores nerviosos.",
+                            respuesta: false,
+                            explicacion: "La percepción sensorial se debe justamente a la presencia de receptores para tacto, presión, calor, frío y dolor. [file:94]"
+                        },
+                        {
+                            pregunta: "El cuidado de la piel del adulto mayor requiere especial atención para prevenir lesiones y úlceras.",
+                            respuesta: true,
+                            explicacion: "Se subraya la necesidad de cuidados en piel del adulto mayor y pacientes con riesgo de lesiones. [file:94]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Me ves y me tocas todo el tiempo; te protejo, te ayudo a sentir y hasta fabrico vitamina D cuando tomás sol. ¿Qué órgano soy?",
+                            opciones: ["Hígado", "Corazón", "Piel", "Riñón"],
+                            respuesta: 2,
+                            explicacion: "La piel cumple funciones de protección, percepción y síntesis de vitamina D. [file:94]"
+                        },
+                        {
+                            pregunta: "Estoy debajo de tu piel, llena de grasa; te aislo del frío y amortiguo los golpes. ¿Qué capa represento?",
+                            opciones: ["Epidermis", "Dermis", "Hipodermis", "Periostio"],
+                            respuesta: 2,
+                            explicacion: "La hipodermis contiene tejido adiposo que amortigua e interviene en la regulación de temperatura. [file:94]"
+                        }
+                    ]
+                }
+            },
+            {
+                nombre: "Unidad 5: Sistema reproductor",
+                icono: "⚧",
+                ejercicios: {
+                    multipleChoice: [
+                        {
+                            pregunta: "La función principal del aparato reproductor masculino es:",
+                            opciones: [
+                                "Producir hormonas tiroideas",
+                                "Crear, almacenar y conducir espermatozoides hasta el óvulo",
+                                "Regular la presión arterial",
+                                "Sintetizar insulina"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Se menciona que su función es crear, almacenar y conducir espermatozoides al óvulo. [file:94]"
+                        },
+                        {
+                            pregunta: "Los ovarios se describen como:",
+                            opciones: [
+                                "Glándulas que solo producen hormonas sin óvulos",
+                                "Órganos donde maduran los ovocitos hasta convertirse en óvulos",
+                                "Conductos que comunican útero y vagina",
+                                "Estructuras que almacenan la orina"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Los ovarios son responsables de madurar ovocitos y producir óvulos. [file:94]"
+                        },
+                        {
+                            pregunta: "El útero o matriz tiene como función principal:",
+                            opciones: [
+                                "Almacenar la orina",
+                                "Producir espermatozoides",
+                                "Recibir el óvulo fecundado y permitir el desarrollo del embrión y feto",
+                                "Sintetizar bilis"
+                            ],
+                            respuesta: 2,
+                            explicacion: "El útero recibe el óvulo fecundado, donde se implanta y se desarrolla el embrión. [file:94]"
+                        },
+                        {
+                            pregunta: "Entre las funciones de los estrógenos se incluye:",
+                            opciones: [
+                                "Disminuir la densidad ósea",
+                                "Mantener el esqueleto y reducir el riesgo de aterosclerosis en la mujer en edad fértil",
+                                "Disminuir el deseo sexual de forma permanente",
+                                "Aumentar el colesterol en sangre de manera importante"
+                            ],
+                            respuesta: 1,
+                            explicacion: "Los estrógenos ayudan a mantener el hueso y favorecen un perfil lipídico protector. [file:94]"
+                        }
+                    ],
+                    verdaderoFalso: [
+                        {
+                            pregunta: "El pene participa tanto en la excreción de orina como en la eyaculación de semen.",
+                            respuesta: true,
+                            explicacion: "Se indica que excreta orina y semen mediante micción y eyaculación. [file:94]"
+                        },
+                        {
+                            pregunta: "La vagina conecta los genitales internos con el exterior y permite la salida de la menstruación y el nacimiento del bebé.",
+                            respuesta: true,
+                            explicacion: "Se describe como el conducto de salida de menstruación y del bebé en el parto. [file:94]"
+                        },
+                        {
+                            pregunta: "La testosterona es una hormona exclusiva de los hombres y no se produce en el organismo femenino.",
+                            respuesta: false,
+                            explicacion: "El texto señala que las mujeres también producen testosterona en menor cantidad, con funciones en ánimo y libido. [file:94]"
+                        },
+                        {
+                            pregunta: "La progesterona participa en la preparación del endometrio para la implantación del óvulo fecundado.",
+                            respuesta: true,
+                            explicacion: "Su función es preparar el endometrio para recibir y nutrir al óvulo fecundado. [file:94]"
+                        }
+                    ],
+                    adivinanza: [
+                        {
+                            pregunta: "Cada mes me preparo para recibir un huésped; si no llega, me desarmo en forma de menstruación. ¿Qué estructura soy?",
+                            opciones: ["Ovario", "Útero (endometrio)", "Vagina", "Trompa de Falopio"],
+                            respuesta: 1,
+                            explicacion: "El endometrio uterino se engrosa y, si no hay embarazo, se descama como menstruación. [file:94]"
+                        },
+                        {
+                            pregunta: "Tengo cabeza y cola, nado contracorriente en busca de un óvulo y soy la única célula humana con flagelo. ¿Qué célula soy?",
+                            opciones: ["Glóbulo rojo", "Neurona", "Espermatozoide", "Linfocito"],
+                            respuesta: 2,
+                            explicacion: "El espermatozoide es la célula sexual masculina con flagelo y gran movilidad. [file:94]"
+                        }
+                    ]
+                }
+            }
+        ];
+
+        let unidadActual = 0;
+        let tipoEjercicioActual = "multipleChoice";
+        let indiceEjercicio = 0;
+        let respuestasUsuario = [];
+        let puntuacion = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderizarUnidades();
+            renderizarEjercicio();
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, index) => {
+                btn.addEventListener('click', function() {
+                    cambiarUnidad(index);
+                });
+            });
+        });
+
+        function renderizarUnidades() {
+            const contenedor = document.getElementById('unidades-contenido');
+            contenedor.innerHTML = '';
+
+            unidadesData.forEach((unidad, idx) => {
+                const div = document.createElement('div');
+                div.className = `contenido-unidad ${idx === unidadActual ? 'activo' : ''}`;
+                div.id = `unidad-${idx}`;
+                div.innerHTML = `
+                    <div class="ejercicio-tabs">
+                        <button class="tab-btn ${tipoEjercicioActual === 'multipleChoice' ? 'activo' : ''}" data-tipo="multipleChoice">
+                            ✓ Múltiple Opción
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'verdaderoFalso' ? 'activo' : ''}" data-tipo="verdaderoFalso">
+                            ✓ Verdadero/Falso
+                        </button>
+                        <button class="tab-btn ${tipoEjercicioActual === 'adivinanza' ? 'activo' : ''}" data-tipo="adivinanza">
+                            🎯 Adivinanza
+                        </button>
+                    </div>
+                    <div id="ejercicios-${idx}"></div>
+                `;
+                contenedor.appendChild(div);
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    cambiarTipoEjercicio(this.getAttribute('data-tipo'));
+                });
+            });
+        }
+
+        function renderizarEjercicio() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicios = unidad.ejercicios[tipoEjercicioActual] || [];
+            if (ejercicios.length === 0) return;
+
+            const ejercicio = ejercicios[indiceEjercicio];
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+
+            let html = `
+                <div class="contador">
+                    Pregunta ${indiceEjercicio + 1} de ${ejercicios.length}
+                </div>
+
+                <div class="ejercicio-container">
+                    <div class="ejercicio-titulo">
+                        ${tipoEjercicioActual === 'multipleChoice' ? '✓' : tipoEjercicioActual === 'verdaderoFalso' ? '⚖️' : '🎯'}
+                        ${unidad.nombre}
+                    </div>
+
+                    <div class="pregunta">
+                        <div class="pregunta-texto">${ejercicio.pregunta}</div>
+                        <div class="opciones" id="opciones-${indiceEjercicio}">
+            `;
+
+            if (tipoEjercicioActual === 'multipleChoice' || tipoEjercicioActual === 'adivinanza') {
+                ejercicio.opciones.forEach((opcion, idx) => {
+                    html += `
+                        <button class="opcion" data-idx="${idx}">
+                            ${String.fromCharCode(65 + idx)}) ${opcion}
+                        </button>
+                    `;
+                });
+            } else if (tipoEjercicioActual === 'verdaderoFalso') {
+                html += `
+                    <button class="verdadero-falso opcion" data-idx="true">
+                        ✓ Verdadero
+                    </button>
+                    <button class="verdadero-falso opcion" data-idx="false">
+                        ✗ Falso
+                    </button>
+                `;
+            }
+
+            html += `
+                        </div>
+                    </div>
+
+                    <div class="respuesta-info" id="respuesta-info">
+                        <h4>💡 Explicación:</h4>
+                        <p id="texto-explicacion"></p>
+                    </div>
+
+                    <div class="botones-ejercicio">
+                        <button class="btn btn-primario" id="btn-verificar">
+                            Verificar Respuesta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-siguiente" style="display:none;">
+                            Siguiente Pregunta
+                        </button>
+                        <button class="btn btn-secundario" id="btn-reiniciar">
+                            Reiniciar Ejercicio
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            contenedor.innerHTML = html;
+
+            document.querySelectorAll('.opcion, .verdadero-falso').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        seleccionarOpcion(this.getAttribute('data-idx'));
+                    }
+                });
+            });
+
+            document.getElementById('btn-verificar').addEventListener('click', verificarRespuesta);
+            document.getElementById('btn-siguiente').addEventListener('click', siguientePregunta);
+            document.getElementById('btn-reiniciar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function seleccionarOpcion(indice) {
+            const botonesActuales = document.querySelectorAll('.opcion, .verdadero-falso');
+            botonesActuales.forEach(btn => btn.classList.remove('seleccionada'));
+
+            botonesActuales.forEach(btn => {
+                if (btn.getAttribute('data-idx') == indice) {
+                    btn.classList.add('seleccionada');
+                }
+            });
+
+            respuestasUsuario[indiceEjercicio] = indice;
+        }
+
+        function verificarRespuesta() {
+            const unidad = unidadesData[unidadActual];
+            const ejercicio = unidad.ejercicios[tipoEjercicioActual][indiceEjercicio];
+            const respuestaUsuario = respuestasUsuario[indiceEjercicio];
+
+            if (respuestaUsuario === undefined) {
+                alert('Por favor selecciona una opción antes de verificar');
+                return;
+            }
+
+            const respuestaCorrecta = String(ejercicio.respuesta);
+            const opciones = document.querySelectorAll('.opcion, .verdadero-falso');
+
+            opciones.forEach(opcion => {
+                opcion.disabled = true;
+                opcion.style.cursor = 'not-allowed';
+
+                const idx = opcion.getAttribute('data-idx');
+
+                if (idx === respuestaCorrecta) {
+                    opcion.classList.add('correcta');
+                } else if (idx === String(respuestaUsuario)) {
+                    opcion.classList.add('incorrecta');
+                }
+            });
+
+            document.getElementById('texto-explicacion').textContent = ejercicio.explicacion;
+            document.getElementById('respuesta-info').classList.add('mostrar');
+
+            if (String(respuestaUsuario) === respuestaCorrecta) {
+                puntuacion += 10;
+            }
+
+            document.getElementById('btn-verificar').style.display = 'none';
+            document.getElementById('btn-siguiente').style.display = 'inline-block';
+        }
+
+        function siguientePregunta() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+
+            if (indiceEjercicio < totalPreguntas - 1) {
+                indiceEjercicio++;
+                renderizarEjercicio();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function mostrarResultados() {
+            const unidad = unidadesData[unidadActual];
+            const totalPreguntas = unidad.ejercicios[tipoEjercicioActual].length;
+            const porcentaje = Math.round((puntuacion / (totalPreguntas * 10)) * 100);
+
+            const contenedor = document.getElementById(`ejercicios-${unidadActual}`);
+            contenedor.innerHTML = `
+                <div class="puntuacion">
+                    🎉 ¡Has completado el ejercicio!
+                    <br><br>
+                    Puntuación: ${puntuacion} de ${totalPreguntas * 10} puntos
+                    <br>
+                    Porcentaje: ${porcentaje}%
+                </div>
+
+                <div class="botones-ejercicio">
+                    <button class="btn btn-primario" id="btn-reintentar">
+                        Reintentar Ejercicio
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('btn-reintentar').addEventListener('click', reiniciarEjercicio);
+        }
+
+        function cambiarUnidad(index) {
+            unidadActual = index;
+            indiceEjercicio = 0;
+            tipoEjercicioActual = 'multipleChoice';
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.btn-unidad').forEach((btn, idx) => {
+                btn.classList.toggle('activo', idx === index);
+            });
+
+            document.querySelectorAll('.contenido-unidad').forEach((div, idx) => {
+                div.classList.toggle('activo', idx === index);
+            });
+
+            renderizarUnidades();
+            renderizarEjercicio();
+        }
+
+        function cambiarTipoEjercicio(tipo) {
+            tipoEjercicioActual = tipo;
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('activo'));
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-tipo') === tipo) {
+                    btn.classList.add('activo');
+                }
+            });
+
+            renderizarEjercicio();
+        }
+
+        function reiniciarEjercicio() {
+            indiceEjercicio = 0;
+            respuestasUsuario = [];
+            puntuacion = 0;
+            renderizarEjercicio();
+        }
+    </script>
+</body>
+</html>
